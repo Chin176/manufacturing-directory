@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manufacturing Directory</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        select {
+            padding: 10px;
+            margin: 10px 0;
+            width: 250px;
+        }
+
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #f2f2f2;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<h2>Manufacturing Directory</h2>
+
+<!-- PROCESS -->
+<label>Process:</label><br>
+<select id="process">
+    <option value="">Select Process</option>
+    <option value="Stamping">Stamping</option>
+    <option value="Moulding">Moulding</option>
+</select>
+
+<br>
+
+<!-- CUSTOMER -->
+<label>Customer:</label><br>
+<select id="customer">
+    <option value="">Select Customer</option>
+</select>
+
+<!-- TABLE -->
+<table id="table" class="hidden">
+    <thead>
+        <tr>
+            <th>Part Name</th>
+            <th>Part No</th>
+            <th>Drawing</th>
+        </tr>
+    </thead>
+    <tbody></tbody>
+</table>
+
+<script>
+
+// DATA (your manufacturing directory)
+const data = {
+    Stamping: {
+        "R. Engineering": [
+            {
+                partName: "Relay Armature",
+                partNo: "123456",
+                drawing: "drawings/relay_armature.pdf"
+            }
+        ]
+    }
+};
+
+const process = document.getElementById("process");
+const customer = document.getElementById("customer");
+const table = document.getElementById("table");
+const tbody = table.querySelector("tbody");
+
+// STEP 1: Process change
+process.addEventListener("change", function () {
+
+    customer.innerHTML = '<option value="">Select Customer</option>';
+    table.classList.add("hidden");
+
+    if (!this.value) return;
+
+    Object.keys(data[this.value]).forEach(cust => {
+        let opt = document.createElement("option");
+        opt.value = cust;
+        opt.textContent = cust;
+        customer.appendChild(opt);
+    });
+});
+
+// STEP 2: Customer change
+customer.addEventListener("change", function () {
+
+    tbody.innerHTML = "";
+
+    if (!this.value) {
+        table.classList.add("hidden");
+        return;
+    }
+
+    const parts = data[process.value][customer.value];
+
+    parts.forEach(p => {
+        tbody.innerHTML += `
+            <tr>
+                <td>${p.partName}</td>
+                <td>${p.partNo}</td>
+                <td>
+                    <a href="${p.drawing}" target="_blank">
+                        Open PDF
+                    </a>
+                </td>
+            </tr>
+        `;
+    });
+
+    table.classList.remove("hidden");
+});
+
+</script>
+
+</body>
+</html>
